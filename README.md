@@ -38,4 +38,4 @@ bash gate.sh iac
 A failed download or missing check is inconclusive. Do not promote until investigated. Record revision, job URL, rule, decision, owner and retest date. Exceptions need a compensating control, business owner and expiry. For a production gate, lock tool dependencies with hashes, review upgrades, protect workflow edits and require passing checks on the exact release commit. The example pins direct scanner versions only.
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
