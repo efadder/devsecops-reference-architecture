@@ -1,0 +1,50 @@
+{
+  "project": "Software Supply Chain Security",
+  "input_sha256": "22b7592a688f84dd7be2d6b10f6e633ec3286175014c150b7e55c1e44955988f",
+  "decisions": [
+    {
+      "status": "clear",
+      "subject": "lab-adaptor",
+      "evidence": "Exact version match",
+      "action": "Reconcile build inputs and verify signed release.",
+      "owner": "Release engineering",
+      "metrics": {
+        "observed": "1.2.0",
+        "approved": "1.2.0"
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "lab-core",
+      "evidence": "Version differs",
+      "action": "Reconcile build inputs and verify signed release.",
+      "owner": "Release engineering",
+      "metrics": {
+        "observed": "2.1.0",
+        "approved": "2.0.0"
+      }
+    },
+    {
+      "status": "review",
+      "subject": "lab-extra",
+      "evidence": "Additional component",
+      "action": "Reconcile build inputs and verify signed release.",
+      "owner": "Release engineering",
+      "metrics": {
+        "observed": "0.1.0",
+        "approved": null
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "lab-tools",
+      "evidence": "Missing from SBOM",
+      "action": "Reconcile build inputs and verify signed release.",
+      "owner": "Release engineering",
+      "metrics": {
+        "observed": null,
+        "approved": "1.0.0"
+      }
+    }
+  ]
+}
