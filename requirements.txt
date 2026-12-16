@@ -1,0 +1,2 @@
+# Example dependency inventory for the SCA exercise only
+packaging==25.0

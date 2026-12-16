@@ -1,0 +1,21 @@
+name: Security review
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scan: [sast, sca, iac]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Run selected check
+        run: bash gate.sh "$SCAN"
+        env:
+          SCAN: ${{ matrix.scan }}
