@@ -43,3 +43,16 @@ class Decisions(unittest.TestCase):
             d["approved"][name] = version
             with self.assertRaises(ValueError):
                 evaluate(d)
+
+    def test_duplicate_sbom_reference(self):
+        d = example()
+        for component in d["bom"]["components"]:
+            component["bom-ref"] = "ambiguous"
+        with self.assertRaises(ValueError):
+            evaluate(d)
+
+    def test_non_library_is_out_of_scope(self):
+        d = example()
+        d["bom"]["components"][0]["type"] = "device"
+        with self.assertRaises(ValueError):
+            evaluate(d)

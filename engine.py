@@ -24,7 +24,15 @@ def evaluate(data):
         allowed[key] = version
     if not allowed or not bom["components"]:
         raise ValueError("Empty inventory or manifest")
+    references = set()
     for component in bom["components"]:
+        if "bom-ref" in component:
+            ref = component["bom-ref"]
+            if not isinstance(ref, str) or not ref.strip() or ref in references:
+                raise ValueError("Ambiguous component reference")
+            references.add(ref)
+        if component.get("type") != "library":
+            raise ValueError("Supply a flat inventory of Python libraries")
         version = component["version"]
         key = coordinate(component["name"], version)
         if (key in components or component.get("components")

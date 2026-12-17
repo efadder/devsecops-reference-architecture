@@ -6,6 +6,42 @@
 
 Compare a CycloneDX 1.6 component list with approved versions. Separately run `python signing.py` to create an ephemeral Ed25519 key, sign a manifest binding both artifact and SBOM digests, verify the untouched release and reject modified content.
 
+[Guia em português](GUIA.md) · [Before](examples/input.json) · [Retest](examples/retest.json) · [Measurement code](impact.py)
+
+## Impact and retest
+
+The second build restores the missing library and corrects the version of lab-core. An unlisted library remains. Two holds disappear while release review stays open.
+
+| Measure | Before | Retest |
+|---|---|---|
+| Approved packages missing | 1 | 0 |
+| Version mismatches | 1 | 0 |
+| Unlisted components | 1 | 1 |
+
+**Decision rule.** Review every unlisted library before promotion. Verify the rebuilt artifact and its inventory together using a separately trusted key.
+
+Run the following from the repository root with Python 3.11 or later. The core demo uses the standard library and synthetic inputs. No sign-in or package installation is needed.
+
+```sh
+python run.py --check
+python retest.py
+python -m unittest discover -v
+```
+
+Open `local/retest/index.html` to inspect the differences, owners and next actions. The accompanying `comparison.json` contains both input hashes, the measures, the changed records and the complete second evaluation. Hold and review outcomes can be expected in a successful test.
+
+### Repeat with your own scenario
+
+Supply top-level CycloneDX 1.6 library components under `bom.components`. Give each an exact version and a canonical PyPI package URL. Optional `bom-ref` values must be unique.
+
+Copy both samples to a private working directory. Retain the same identifiers and scope, change one assumption and run the command below from this repository. The paths are examples for files in the ignored `local/` directory.
+
+```sh
+python retest.py --before local/before.json --after local/after.json --out local/review
+```
+
+Keep the manifest unchanged. Rows match by exact decision subject. A renamed or missing subject requires reconciliation. A changed status alone cannot establish remediation. The command exits 0 after generating a comparison or 2 on an input or execution error. Only consume output from a successful run. Files are replaced individually, so an interrupted run may leave different generations in the folder.
+
 ## Decision experiment
 
 **Does fixing a version mismatch finish the review?** Correcting one version leaves an additional component and a missing one. The final row models a new build matching the approved list. Verify its origin and signature separately.
@@ -18,14 +54,10 @@ Compare a CycloneDX 1.6 component list with approved versions. Separately run `p
 
 Run [experiment.py](experiment.py) to reproduce the table using only the included sample. The [contract tests](test_contract.py) compare its output with this page.
 
-## Try it offline
-
-Download or clone this repository. From the repository root, run the following with Python 3.11+ using only the standard library. The sample is fictional. No credentials or cloud account are needed.
+## Inspect a single run
 
 ```sh
-python run.py --check
 python experiment.py
-python -m unittest discover -v
 python run.py
 ```
 
@@ -50,7 +82,7 @@ The exercise accepts a restricted version alphabet and rejects URL qualifiers, e
 
 The component check expects flat Python package names and canonical package URLs without qualifiers. It does not validate the full schema, dependency reachability or vulnerability status. The signature exercise uses a temporary trust root and has no release authority.
 
-Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
+The input limit is 16 MiB per JSON file. Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
 
 `--require-clear` returns 1 if any decision needs review or a hold. Invalid input, a reference mismatch or an I/O error returns 2. A clear decision applies only to the named check. This repository ships no scheduled jobs.
 
