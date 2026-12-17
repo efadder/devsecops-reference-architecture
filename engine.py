@@ -3,7 +3,12 @@ import re
 from report import decision
 
 
-def normalize(name):
+def coordinate(name, version):
+    if (not isinstance(name, str) or
+            not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", name)):
+        raise ValueError("Invalid Python package name")
+    if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._!-]*", version):
+        raise ValueError("Expected a simple version without URL delimiters")
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
@@ -13,16 +18,16 @@ def evaluate(data):
         raise ValueError("Expected CycloneDX JSON 1.6")
     components, allowed = {}, {}
     for raw, version in data["approved"].items():
-        key = normalize(raw)
-        if key in allowed or not version:
+        key = coordinate(raw, version)
+        if key in allowed:
             raise ValueError("Ambiguous approved name or version")
         allowed[key] = version
     if not allowed or not bom["components"]:
         raise ValueError("Empty inventory or manifest")
     for component in bom["components"]:
-        key = normalize(component["name"])
         version = component["version"]
-        if (not key or key in components or not version or component.get("components")
+        key = coordinate(component["name"], version)
+        if (key in components or component.get("components")
                 or component["purl"] != f"pkg:pypi/{key}@{version}"):
             raise ValueError("Expected unique, flat, canonical Python components")
         components[key] = version
